@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>토닥별토퍼 | 상품 상세페이지</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<aside class="editor"><h1>토닥별토퍼 · 상품 정보 편집</h1><p>상품마다 아래 항목만 바꿔 미리보기를 적용하세요. 변경 내용은 자동 저장되지 않습니다.</p>
+<div class="formgrid">
+<label class="field">상품명<input id="name" value="마음을 전하는 맞춤 케이크토퍼"></label>
+<label class="field">판매가 (선택)<input id="price" placeholder="예: 13,900원"></label>
+<label class="field wide">메인 문구<textarea id="headline">특별한 오늘을, 더 오래 기억하도록</textarea></label>
+<label class="field wide">소개 문구<textarea id="lead">전하고 싶은 마음을 한 장의 토퍼에 담았습니다.</textarea></label>
+<label class="field wide">상품 사진 URL (https://... 이미지 주소)<input id="image" placeholder="이미지 주소를 입력하세요"></label>
+<label class="field wide">특징 제목<input id="featureTitle" value="한 사람을 위한 작은 디테일"></label>
+<label class="field wide">특징 설명<textarea id="feature">문구와 색상, 사용하는 순간까지 생각해 제작합니다.&#10;소중한 날에 자연스럽게 어울리는 디자인을 지향합니다.</textarea></label>
+<label class="field wide">소재 및 구성<textarea id="spec" placeholder="예: 소재: 종이 / 구성: 토퍼 1개">소재 및 구성은 상품별 옵션을 확인해 주세요.</textarea></label>
+<label class="field wide">주문 전 안내<textarea id="notice">맞춤 제작 여부, 제작 기간, 배송 및 사용 주의사항은 실제 상품 조건에 맞게 수정해 주세요.</textarea></label>
+</div><div class="actions"><button id="apply" type="button">미리보기 적용</button><button id="print" class="secondary" type="button">인쇄 / PDF 저장</button></div></aside>
+<main class="page">
+<header class="brand"><strong>토닥별토퍼</strong><span>THE MOMENT, MADE PERSONAL</span></header>
+<section class="hero"><div class="eyebrow">A LITTLE MORE MEANING</div><h2 id="viewHeadline">특별한 오늘을,<br>더 오래 기억하도록</h2><p class="lead" id="viewLead">전하고 싶은 마음을 한 장의 토퍼에 담았습니다.</p><div class="photo" id="photo"><div class="placeholder">여기에 실제 상품 사진이 표시됩니다.<br>상단 편집창에 사진 URL을 입력하세요.</div></div></section>
+<section class="section"><div class="kicker">MADE FOR YOUR MOMENT</div><h3 id="viewName">마음을 전하는 맞춤 케이크토퍼</h3><p>평범한 하루에도, 오래 간직하고 싶은 순간에도.</p><div class="price" id="viewPrice" hidden></div></section>
+<section class="section alt"><div class="kicker">THE DETAILS</div><h3 id="viewFeatureTitle">한 사람을 위한 작은 디테일</h3><p id="viewFeature">문구와 색상, 사용하는 순간까지 생각해 제작합니다.</p></section>
+<section class="section"><div class="kicker">PRODUCT INFORMATION</div><h3>상품 안내</h3><div class="spec"><div><b>상품명</b><span id="specName">마음을 전하는 맞춤 케이크토퍼</span></div><div><b>소재·구성</b><span id="viewSpec">소재 및 구성은 상품별 옵션을 확인해 주세요.</span></div></div><div class="notice"><strong>주문 전 확인해 주세요</strong><div class="rule"></div><span id="viewNotice">맞춤 제작 여부, 제작 기간, 배송 및 사용 주의사항은 실제 상품 조건에 맞게 수정해 주세요.</span></div><p class="hint" style="margin-top:24px">실제 판매 정보와 사진으로 교체한 뒤 게시하세요.</p></section>
+<footer class="footer">TODAKBYEOL TOPPER · 마음을 전하는 디자인</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+const fields=[['headline','viewHeadline'],['lead','viewLead'],['name','viewName'],['featureTitle','viewFeatureTitle'],['feature','viewFeature'],['spec','viewSpec'],['notice','viewNotice']];
+fields.forEach(([from,to])=>$(to).textContent=$(from).value);
+$('specName').textContent=$('name').value;
+const price=$('price').value.trim();$('viewPrice').textContent=price;$('viewPrice').hidden=!price;
+const url=$('image').value.trim();const box=$('photo');box.replaceChildren();
+if(url && /^https:\/\//i.test(url)){
+const img=document.createElement('img');img.alt='상품 사진';img.referrerPolicy='no-referrer';img.onerror=()=>{box.textContent='사진을 불러올 수 없습니다. 이미지 URL을 확인해 주세요.'};img.src=url;box.append(img);
+}else{const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.textContent=url?'https:// 로 시작하는 사진 주소를 입력해 주세요.':'여기에 실제 상품 사진이 표시됩니다. 상단 편집창에 사진 URL을 입력하세요.';box.append(placeholder);}
+}
+$('apply').addEventListener('click',update);$('print').addEventListener('click',()=>window.print());update();
+</script></body></html>
