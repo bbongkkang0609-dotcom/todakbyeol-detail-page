@@ -75,4 +75,23 @@ C.onpointerdown=e=>{let [x,y]=pos(e),l=layers.slice().reverse().find(l=>hit(l,x,
 C.addEventListener('wheel',e=>{let l=selectedLayer();if(!l)return;e.preventDefault();l.size=Math.max(5,Math.min(200,l.size+(e.deltaY>0?-3:3)));$('size').value=l.size;render()},{passive:false});
 const tip=add(section,'p',{textContent:'상세 미리보기에서 네 가지 구성과 섹션별 출력 확인. 기본 이미지 편집과 상세 템플릿 글꼴은 각각 선택할 수 있습니다.'});tip.style.fontSize='12px';
 })();
+</script><script>
+(()=>{
+const panel=document.querySelector('main aside'),anchor=$('cut').parentElement;const tools=document.createElement('div');tools.style.cssText='margin:10px 0;border-top:1px solid #ddd;padding-top:8px';anchor.after(tools);
+tools.innerHTML='<label>누끼 보정 도구<select id="maskMode"><option value="move">일반 편집</option><option value="erase">지우개</option><option value="restore">부분 복원</option><option value="pick">배경 색상 찍어 제거</option></select></label><label>브러시 크기<input type="range" id="brush" min="4" max="100" value="24"></label><p style="font-size:12px;color:#555">상품 위에서 드래그해 지우거나 복원합니다. 배경 색상 찍기는 선택한 위치와 연결된 비슷한 색만 제거합니다.</p>';
+let active=null;
+function imageLayer(){return layers.find(l=>l.kind==='image')}
+function coord(e,l){const [u,v]=pos(e),xx=(u-l.x)*C.width,yy=(v-l.y)*C.height,r=-l.rot*Math.PI/180,ww=l.size*C.width/100,hh=ww*l.image.height/l.image.width;return [(xx*Math.cos(r)-yy*Math.sin(r)+ww/2)/ww*l.image.width,(xx*Math.sin(r)+yy*Math.cos(r)+hh/2)/hh*l.image.height]}
+function canvasFrom(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c}
+function stroke(e){if(!active)return;let {l,c,ref,mode,last}=active,p=coord(e,l),x=c.getContext('2d'),radius=+$('brush').value*C.width/1000*(l.image.width/(l.size*C.width/100))/2;const [a,b]=last||p;x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=radius*2;x.strokeStyle='#000';x.fillStyle='#000';if(mode==='erase'){x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(a,b);x.lineTo(p[0],p[1]);x.stroke();x.beginPath();x.arc(p[0],p[1],radius,0,Math.PI*2);x.fill()}else if(ref){x.beginPath();x.arc(p[0],p[1],radius,0,Math.PI*2);x.clip();x.clearRect(p[0]-radius,p[1]-radius,radius*2,radius*2);x.drawImage(ref,0,0,c.width,c.height)}x.restore();active.last=p;render()}
+function pick(e,l,c){const [px,py]=coord(e,l),x=c.getContext('2d'),w=c.width,h=c.height,sx=Math.floor(px),sy=Math.floor(py);if(sx<0||sy<0||sx>=w||sy>=h)return;const d=x.getImageData(0,0,w,h),p=d.data,k0=sy*w+sx,j0=k0*4,ref=[p[j0],p[j0+1],p[j0+2]],tol=+$('tol').value,n=w*h,q=new Int32Array(n),seen=new Uint8Array(n);let head=0,tail=0;function add(k){if(seen[k])return;seen[k]=1;let j=k*4;if(p[j+3]>0&&Math.max(Math.abs(p[j]-ref[0]),Math.abs(p[j+1]-ref[1]),Math.abs(p[j+2]-ref[2]))<=tol){q[tail++]=k;p[j+3]=0}}add(k0);while(head<tail){let k=q[head++],a=k%w,b=(k/w)|0;if(a)add(k-1);if(a<w-1)add(k+1);if(b)add(k-w);if(b<h-1)add(k+w)}x.putImageData(d,0,0);l.src=c.toDataURL();sync();status('연결된 배경 색상 제거 완료')}
+C.addEventListener('pointerdown',e=>{let mode=$('maskMode').value;if(mode==='move')return;e.stopImmediatePropagation();e.preventDefault();let l=imageLayer();if(!l)return status('상품을 먼저 등록하세요.');let p=coord(e,l);if(p[0]<0||p[1]<0||p[0]>=l.image.width||p[1]>=l.image.height)return;snapshot();selected=l.id;let c=canvasFrom(l.image);l.image=c;if(mode==='pick'){pick(e,l,c);return}if(mode==='restore'&&!l.maskOriginal){status('부분 복원은 수동 보정에서 지운 영역에 지원됩니다. 전체 원본 복원은 원본 복원 버튼을 사용하세요.');return}if(!l.maskOriginal)l.maskOriginal=canvasFrom(c);active={l,c,mode,ref:l.maskOriginal,last:null};C.setPointerCapture(e.pointerId);stroke(e)},true);
+C.addEventListener('pointermove',e=>{if($('maskMode').value==='move')return;e.stopImmediatePropagation();if(active)stroke(e)},true);
+function end(e){if(!active)return;e.stopImmediatePropagation();active.l.src=active.c.toDataURL();active=null;sync();status('누끼 보정 적용 완료')}
+C.addEventListener('pointerup',end,true);C.addEventListener('pointercancel',end,true);
+$('maskMode').onchange=()=>{C.style.cursor=$('maskMode').value==='move'?'grab':'crosshair'};
+const oldRestore=$('restore').onclick;$('restore').onclick=async()=>{const l=imageLayer();if(l)delete l.maskOriginal;await oldRestore()};
+const oldCut=$('cut').onclick;$('cut').onclick=async()=>{const l=imageLayer();if(l)delete l.maskOriginal;await oldCut()};
+const oldSave=$('saveproject').onclick;$('saveproject').onclick=()=>{for(let l of layers)if(l.maskOriginal)delete l.maskOriginal;oldSave()};
+})();
 </script></body></html>
