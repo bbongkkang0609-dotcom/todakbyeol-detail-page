@@ -17,4 +17,62 @@ function pos(e){let r=C.getBoundingClientRect();return [(e.clientX-r.left)/r.wid
 function parseCSV(t){let a=[],r=[],v='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&(c===','||c==='\n')){r.push(v.replace(/\r$/,''));v='';if(c==='\n'){a.push(r);r=[]}}else v+=c}r.push(v);if(r.some(Boolean))a.push(r);return a}function applyRow(i){let r=rows[i];if(!r)return;for(let [j,k] of ['name','headline','sub','points','spec'].entries())$(k).value=r[j]||'';render()}$('csv').onchange=async e=>{if(!e.target.files[0])return;let t=await e.target.files[0].text();rows=parseCSV(t.replace(/^\uFEFF/,'' )).slice(1).filter(r=>r[0]);$('rows').replaceChildren(...rows.map((r,i)=>{let o=document.createElement('option');o.value=i;o.textContent=r[0];return o}));applyRow(0);status(rows.length+'개 상품 불러옴')};$('rows').onchange=e=>applyRow(+e.target.value);
 function download(blob,name){if(!blob)return status('출력 실패');let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);status('다운로드 요청 완료')}function output(c,name){c.toBlob(b=>download(b,name),'image/png')}$('export').onclick=()=>{let a=document.createElement('canvas');a.width=C.width;a.height=C.height;render(a.getContext('2d'),a.width,a.height,false);output(a,'상품이미지.png')};$('detail').onclick=()=>{let w=860,a=document.createElement('canvas'),hero=1100,pts=$('points').value.split('\n').filter(Boolean),spec=$('spec').value,h=hero+900+Math.max(500,pts.length*115+180)+Math.max(400,Math.ceil(spec.length/22)*42+180);a.width=w;a.height=h;let x=a.getContext('2d'),style=$('layout').value==='photo'?'editorial':$('layout').value;base(x,w,hero,style);for(let l of layers)drawLayer(x,l,w,hero);let y=hero;fill(x,'#fff',0,y,w,900);txt(x,'01 / THE OBJECT',50,y+55,23,'#51564e','serif');txt(x,$('name').value,50,y+105,43,'#222','serif',760);let l=layers.find(z=>z.kind==='image');if(l){x.save();x.beginPath();x.roundRect(45,y+220,500,605,[250,250,0,0]);x.clip();fill(x,$('accent').value,45,y+220,500,605);drawLayer(x,{...l,x:.343,y:(y+520)/h,size:49,rot:0,stick:false},w,h);x.restore()}txt(x,$('sub').value,570,y+400,32,'#222','sans-serif',245);y+=900;let ph=Math.max(500,pts.length*115+180);fill(x,$('accent').value,0,y,w,ph);txt(x,'02 / PRODUCT POINTS',50,y+55,25,'#222','serif');for(let [i,p] of pts.entries()){txt(x,String(i+1).padStart(2,'0'),50,y+145+i*115,38,'#222','serif');txt(x,p,130,y+145+i*115,30,'#222','sans-serif',675)}y+=ph;fill(x,'#faf8f3',0,y,w,h-y);txt(x,'03 / INFORMATION',50,y+55,25,'#222','serif');txt(x,spec,50,y+125,32,'#222','sans-serif',760);output(a,'상세페이지.png')};
 $('saveproject').onclick=()=>{let data={layers:layers.map(({image,...l})=>l),bg:bg&&{id:bg.id,name:bg.name,src:bg.src},original,format:$('format').value,layout:$('layout').value,fields:Object.fromEntries(['name','headline','sub','points','spec','accent'].map(k=>[k,$(k).value]))};download(new Blob([JSON.stringify(data)],{type:'application/json'}),'토닥별-프로젝트.json')};$('project').onchange=async e=>{try{let s=JSON.parse(await e.target.files[0].text());layers=await Promise.all(s.layers.map(async l=>l.kind==='image'?{...l,image:await img(l.src)}:l));bg=s.bg?{...s.bg,image:await img(s.bg.src)}:null;original=s.original;for(let [k,v] of Object.entries(s.fields))if($(k))$(k).value=v;$('format').value=s.format;$('layout').value=s.layout;selected=layers[0]?.id;resize();sync();thumbs()}catch{status('프로젝트 파일을 읽을 수 없습니다.')}}; (async()=>{try{db=await openDB();for(let z of (await dbOp('readonly',s=>s.getAll()))||[]){if(z.kind==='bg')bgs.push({...z,image:await img(z.src)});if(z.kind==='font')try{await loadFont(z)}catch{}}thumbs()}catch{status('브라우저 저장소 사용 제한 · 업로드는 현재 세션에서 가능')}sync()})();resize();
+</script>
+<script>
+/* V2.1: independent section compositions, preview and export, precise selection. */
+(()=>{
+const add=(parent,tag,props={})=>{const el=document.createElement(tag);Object.assign(el,props);parent.append(el);return el};
+const row=add(document.querySelector('header .row'),'div',{className:'row'});
+const jpg=add(row,'button',{textContent:'JPG 저장'}),preview=add(row,'button',{textContent:'상세 미리보기'}),split=add(row,'button',{textContent:'섹션별 저장'});
+const panel=document.querySelector('main aside:last-child');
+const section=add(panel,'section');
+add(section,'h2',{textContent:'07 / 상세페이지 스타일'});
+const theme=add(section,'select',{ariaLabel:'상세 디자인 스타일'});
+for(const [v,t] of [['editorial','01 / 에디토리얼 · 아치 & 교차형'],['graphic','02 / 볼드 그래픽 · 대형 타이포'],['gallery','03 / 갤러리 · 모노톤 전시'],['lifestyle','04 / 라이프스타일 · 사진 중심']]){add(theme,'option',{value:v,textContent:t})}
+const dark=add(section,'input',{type:'color',value:'#26362e'});dark.title='본문 강조색';
+const fontSelect=add(section,'select',{ariaLabel:'상세페이지 글꼴'});
+function fontOptions(){const previous=fontSelect.value; fontSelect.replaceChildren(...Array.from($('font').options,o=>new Option(o.textContent,o.value)));if([...fontSelect.options].some(o=>o.value===previous))fontSelect.value=previous}
+fontOptions();new MutationObserver(fontOptions).observe($('font'),{childList:true});
+const sheet=add(document.querySelector('main aside'),'section');add(sheet,'h2',{textContent:'04 / 문구 가져오기'});
+const pasted=add(sheet,'textarea',{rows:4,placeholder:'구글시트에서 제목행을 포함해 복사한 셀을 여기에 붙여넣으세요 (탭으로 구분)'});
+const pasteBtn=add(sheet,'button',{textContent:'붙여넣은 상품 불러오기'});
+pasteBtn.onclick=()=>{const v=pasted.value.trim();if(!v)return status('시트 내용을 붙여넣어 주세요.');const raw=v.includes('\t')?v.split(/\r?\n/).map(z=>z.split('\t')):parseCSV(v);rows=raw.slice(1).filter(z=>z[0]);$('rows').replaceChildren(...rows.map((r,i)=>new Option(r[0],i)));applyRow(0);status(rows.length+'개 상품을 불러왔습니다.')};
+const modal=add(document.body,'dialog');modal.style.cssText='width:min(96vw,960px);max-height:94vh;border:1px solid #aaa;padding:12px;background:#f6f4f0;overflow:auto';
+const close=add(modal,'button',{textContent:'미리보기 닫기'});close.style.cssText='position:sticky;top:0;display:block;margin:0 0 12px auto;z-index:1';close.onclick=()=>modal.close();const previewArea=add(modal,'div');
+const make=(w,h)=>{let a=document.createElement('canvas');a.width=w;a.height=h;return a};
+const W=860;
+function line(x,a,b,c,d,col){x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
+function text(x,t,a,b,s,c,max=W-100,align='left'){let f=fontSelect.value||'sans-serif';if(!/^(serif|sans-serif|monospace)$/.test(f))f='"'+f.replace(/"/g,'')+'"';return txt(x,t,a,b,s,c,f,max,align)}
+function paper(x,col='#fff',h=x.canvas.height){fill(x,col,0,0,W,h)}
+function photo(x,a,b,w,h,mask='rect',angle=0,back='#f0eee8'){const l=layers.find(z=>z.kind==='image');x.save();x.beginPath();if(mask==='arch'&&x.roundRect)x.roundRect(a,b,w,h,[w/2,w/2,0,0]);else if(mask==='circle')x.ellipse(a+w/2,b+h/2,w/2,h/2,0,0,Math.PI*2);else x.rect(a,b,w,h);x.clip();fill(x,back,a,b,w,h);if(bg?.image)fit(x,bg.image,a,b,w,h);if(l?.image){const scale=Math.min(w*.78/l.image.width,h*.68/l.image.height);const iw=l.image.width*scale,ih=l.image.height*scale;x.translate(a+w/2,b+h*.48);x.rotate(angle*Math.PI/180);if(l.stick){fill(x,'#b9b9b980',-iw*.009,ih*.4,iw*.018,ih*.5)}x.shadowColor='rgba(20,20,20,.22)';x.shadowBlur=12;x.shadowOffsetY=6;x.drawImage(l.image,-iw/2,-ih/2,iw,ih)}x.restore()}
+function block(h,fn){const a=make(W,h);fn(a.getContext('2d'));return a}
+function details(){
+const style=theme.value,A=$('accent').value,I=dark.value,H=$('headline').value,N=$('name').value,S=$('sub').value,P=$('points').value.split('\n').filter(Boolean),Q=$('spec').value;let result=[];
+if(style==='editorial'){
+result.push(block(1130,x=>{paper(x,'#f8f5ef');line(x,48,82,812,82,I);text(x,'TODAKBYEOL / COLLECTION',48,37,19,I);photo(x,318,340,494,710,'arch',-7,A);text(x,H,48,130,59,I,760);text(x,S,48,420,29,I,245);text(x,'01.',48,940,70,I);text(x,N,48,1040,25,I,250)}));
+result.push(block(900,x=>{paper(x);photo(x,48,70,466,645,'rect',5,A);text(x,'THE OBJECT',550,170,22,I,250);text(x,N,550,245,40,I,255);text(x,S,550,450,27,I,255);line(x,48,760,812,760,I);text(x,'작은 디테일, 특별한 순간',48,795,33,I)}))
+}else if(style==='graphic'){
+result.push(block(1120,x=>{paper(x,'#fff');fill(x,A,0,0,W,490);text(x,'01 / MAKE IT YOURS',40,40,22,I);text(x,H,40,125,78,I,780);photo(x,0,490,W,490,'rect',-5,'#fff');fill(x,I,0,980,W,140);text(x,N,40,1015,35,'#fff',780)}));
+result.push(block(840,x=>{paper(x,A);photo(x,45,50,770,520,'circle',10,'#fff');text(x,S,45,610,45,I,770);line(x,45,780,815,780,I)}))
+}else if(style==='gallery'){
+result.push(block(1120,x=>{paper(x,'#fff');text(x,'T O D A K B Y E O L',430,45,19,I,760,'center');line(x,55,92,805,92,I);text(x,H,430,140,54,I,750,'center');photo(x,125,355,610,610,'rect',0,'#f2f1ef');text(x,N,430,1000,30,I,750,'center')}));
+result.push(block(800,x=>{paper(x);photo(x,45,80,355,470,'rect',-4,'#eee');photo(x,460,170,355,470,'rect',5,'#eee');text(x,S,430,680,30,I,770,'center')}))
+}else{
+result.push(block(1140,x=>{paper(x);photo(x,0,0,W,800,'rect',0,A);fill(x,'#faf7f1',0,750,W,390);text(x,'THE LITTLE MOMENTS',50,790,20,I);text(x,H,50,845,55,I,760);text(x,N,50,1080,24,I,760)}));
+result.push(block(870,x=>{paper(x,'#f8f5ef');photo(x,395,50,420,630,'rect',-6,A);text(x,S,50,150,43,I,310);text(x,N,50,600,27,I,310);line(x,50,755,810,755,I)}))
+}
+if(P.length){const heights=P.map(p=>Math.max(115,Math.ceil(p.length/19)*42+35));result.push(block(180+heights.reduce((a,b)=>a+b,0)+45,x=>{paper(x,style==='graphic'?A:'#f8f7f4');text(x,'PRODUCT POINTS',48,50,24,I);text(x,'구매 포인트',48,95,37,I);let y=180;P.forEach((p,i)=>{line(x,48,y,812,y,I);text(x,String(i+1).padStart(2,'0'),48,y+22,34,I,75);text(x,p,135,y+22,32,I,665);y+=heights[i]})}))}
+if(Q.trim()){let hh=Math.max(390,Q.split('\n').reduce((a,b)=>a+Math.max(1,Math.ceil(b.length/20)),0)*45+200);result.push(block(hh,x=>{paper(x,'#fff');line(x,48,45,812,45,I);text(x,'PRODUCT INFORMATION',48,75,22,I);text(x,'상품 정보 및 안내',48,120,38,I);text(x,Q,48,190,30,I,760)}))}
+return result}
+function whole(){let arr=details(),a=make(W,arr.reduce((s,c)=>s+c.height,0)),x=a.getContext('2d'),y=0;for(let c of arr){x.drawImage(c,0,y);y+=c.height}return a}
+$('detail').onclick=()=>output(whole(),'토닥별-상세페이지.png');
+jpg.onclick=()=>{let a=make(C.width,C.height);render(a.getContext('2d'),a.width,a.height,false);a.toBlob(b=>download(b,'상품이미지.jpg'),'image/jpeg',.95)};
+preview.onclick=()=>{previewArea.replaceChildren(...details());for(let a of previewArea.children)a.style.cssText='display:block;width:min(100%,860px);height:auto;margin:auto';modal.showModal()};
+const detailJpg=add(section,'button',{textContent:'상세페이지 JPG'});detailJpg.onclick=()=>whole().toBlob(b=>download(b,'토닥별-상세페이지.jpg'),'image/jpeg',.94);
+split.onclick=()=>{previewArea.replaceChildren();for(const [i,a] of details().entries()){const holder=add(previewArea,'div');a.style.cssText='display:block;width:min(100%,860px);height:auto;margin:auto';holder.append(a);let b=add(holder,'button',{textContent:'섹션 '+(i+1)+' PNG 저장'});b.onclick=()=>output(a,'섹션-'+(i+1)+'.png');let j=add(holder,'button',{textContent:'JPG 저장'});j.onclick=()=>a.toBlob(v=>download(v,'섹션-'+(i+1)+'.jpg'),'image/jpeg',.95)}modal.showModal()};
+function hit(l,x,y){let xx=(x-l.x)*C.width,yy=(y-l.y)*C.height,rad=-l.rot*Math.PI/180,px=xx*Math.cos(rad)-yy*Math.sin(rad),py=xx*Math.sin(rad)+yy*Math.cos(rad),w=l.size*C.width/100,h=w;if(l.kind==='image'&&l.image)h=w*l.image.height/l.image.width;else if(l.kind==='text'){let s=l.size*C.width/1000;ctx.save();ctx.font='600 '+s+'px '+l.font;w=Math.max(12,...l.text.split('\n').map(t=>ctx.measureText(t).width));ctx.restore();h=l.text.split('\n').length*s*1.25}return Math.abs(px)<=w/2+8&&Math.abs(py)<=h/2+8}
+C.onpointerdown=e=>{let [x,y]=pos(e),l=layers.slice().reverse().find(l=>hit(l,x,y));if(!l){selected=null;sync();return}snapshot();selected=l.id;drag={l,dx:x-l.x,dy:y-l.y};sync();C.setPointerCapture(e.pointerId)};
+C.addEventListener('wheel',e=>{let l=selectedLayer();if(!l)return;e.preventDefault();l.size=Math.max(5,Math.min(200,l.size+(e.deltaY>0?-3:3)));$('size').value=l.size;render()},{passive:false});
+const tip=add(section,'p',{textContent:'상세 미리보기에서 네 가지 구성과 섹션별 출력 확인. 기본 이미지 편집과 상세 템플릿 글꼴은 각각 선택할 수 있습니다.'});tip.style.fontSize='12px';
+})();
 </script></body></html>
