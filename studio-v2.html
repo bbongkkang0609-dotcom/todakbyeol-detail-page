@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>토닥별 Studio V2.3</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap"><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>토닥별 Studio V2.4</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap"><style>
 :root{--ink:#242725;--paper:#f6f4f0;--line:#deddd7;--accent:#293f39}*{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--paper)}header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);background:#fff;gap:12px;flex-wrap:wrap}header strong{font-family:Georgia,serif;font-size:25px;letter-spacing:-1px}small{color:#646963}button,input,select,textarea{font:inherit}button,select,input[type=file]{max-width:100%}button,select{padding:9px 12px;border:1px solid var(--line);background:#fff;color:inherit;border-radius:3px}button{cursor:pointer;transition:background .18s,transform .18s}button:hover{background:#e8ece6}button:active{transform:translateY(1px)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #386a8c;outline-offset:2px}main{display:grid;grid-template-columns:290px minmax(0,1fr) 245px;min-height:calc(100vh - 80px)}aside{background:#fff;padding:18px;border-right:1px solid var(--line)}aside:last-child{border-right:0;border-left:1px solid var(--line)}h2{font-size:13px;letter-spacing:.08em;margin:20px 0 10px}label{display:block;margin:10px 0;font-size:13px}input:not([type=checkbox]),textarea,select{width:100%}input[type=text],textarea{padding:9px;border:1px solid var(--line);border-radius:3px}textarea{resize:vertical}input[type=range]{accent-color:var(--accent)}.stage{padding:24px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px}.stage canvas{width:min(100%,620px);height:auto;box-shadow:0 8px 30px #0002;touch-action:none;background:white}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0}.thumbs button{padding:2px;overflow:hidden;aspect-ratio:1}.thumbs img{width:100%;height:100%;object-fit:cover}.thumbs .on{outline:2px solid #386a8c}.status{font-size:12px;color:#53645b;min-height:1.5em}.layer{width:100%;margin-bottom:4px;text-align:left}.layer.on{background:#e3ebe4}.sep{border-top:1px solid var(--line);margin-top:18px}#mobile{display:none}@media(max-width:900px){main{grid-template-columns:1fr}.stage{grid-row:1;padding:12px;position:relative}.stage canvas{max-height:62vh;width:auto;max-width:100%;object-fit:contain}aside{border:0;border-top:1px solid var(--line)}header{padding:12px}#mobile{display:block}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><header><div><strong>todakbyeol.</strong> <small> / IMAGE & EDITORIAL STUDIO</small></div><div class="row"><button id="undo">되돌리기</button><button id="export" class="primary">PNG 저장</button><button id="detail">상세페이지 저장</button></div></header><main><aside><h2>01 / 상품 이미지</h2><input id="product" type="file" accept="image/*"><div class="row"><button id="cut">흰 배경 누끼</button><button id="restore">원본 복원</button></div><label>누끼 허용 범위<input type="range" id="tol" min="5" max="100" value="35"></label><small>흰색·단색 도안의 가장자리 연결 배경을 제거합니다. 복잡한 실사 누끼는 미지원.</small><h2>02 / 내 배경</h2><input id="bgfile" type="file" accept="image/*" multiple><div id="bgs" class="thumbs"></div><button id="white">순백색 배경</button><button id="removebg">선택 배경 삭제</button><h2>03 / 문구 데이터</h2><label>상품명<input id="name" type="text" value="맞춤 케이크토퍼"></label><label>메인 카피<textarea id="headline" rows="2">오늘을 기억하는\n특별한 방법</textarea></label><label>소개 문구<textarea id="sub" rows="2">마음을 전하는 작은 디테일</textarea></label><label>구매 포인트<textarea id="points" rows="3" placeholder="실제 상품 장점을 한 줄씩 입력"></textarea></label><label>규격 / 안내<textarea id="spec" rows="3"></textarea></label><label>구글시트 CSV 가져오기<input type="file" id="csv" accept=".csv,text/csv"></label><select id="rows" aria-label="상품 선택"><option>CSV를 먼저 등록하세요</option></select><small>구글시트에서 CSV 다운로드 후 등록. 첫 줄: 상품명, 메인카피, 소개문구, 구매포인트, 규격</small></aside><section class="stage"><div class="row" style="width:min(100%,620px)"><select id="format" aria-label="출력 크기"><option value="square">대표 이미지 1000 × 1000</option><option value="portrait">인스타 1080 × 1350</option><option value="hero">상세 메인 860 × 1100</option></select><select id="layout" aria-label="레이아웃"><option value="photo">사진 합성</option><option value="editorial">Editorial / 비대칭</option><option value="graphic">Graphic / 대형 타이포</option><option value="gallery">Gallery / 중앙 전시</option></select></div><canvas id="c" width="1000" height="1000" aria-label="상품 편집 캔버스"></canvas><small>상품 또는 글씨를 선택 후 드래그하여 이동 · 크기는 속성 슬라이더로 조절</small><div id="status" class="status" role="status"></div></section><aside><h2>04 / 레이어</h2><div id="layers"></div><div class="row"><button id="addtext">문구 추가</button><button id="del">삭제</button></div><div class="row"><button id="up">앞으로</button><button id="down">뒤로</button></div><h2>05 / 선택 속성</h2><label>크기<input id="size" type="range" min="5" max="200" value="70"></label><label>회전<input id="rot" type="range" min="-180" max="180" value="0"></label><label>그림자<input id="shadow" type="range" min="0" max="35" value="8"></label><label><input id="stick" type="checkbox"> 아크릴 꽂이 (상품 레이어)</label><label>문구<textarea id="text" rows="3"></textarea></label><label>글자 색상<input id="color" type="color" value="#242725"></label><label>글꼴<select id="font"><option value="sans-serif">Noto Sans KR (기본)</option></select></label><label>내 글꼴 추가 (.ttf/.otf/.woff)<input id="fontfile" type="file" accept=".ttf,.otf,.woff,.woff2"></label><button id="localfont">PC 설치 글꼴 불러오기</button><label>디자인 포인트 색상<input id="accent" type="color" value="#d6e3dc"></label><button id="center">가운데 정렬</button><div class="sep"></div><h2>06 / 프로젝트</h2><button id="saveproject">프로젝트 저장</button><label>프로젝트 불러오기<input type="file" id="project" accept=".json"></label></aside></main>
 <script>
@@ -120,40 +120,39 @@ $('googleRefresh').onclick=()=>{if(!token||Date.now()>expires-10000)return statu
 })();
 </script><script>
 (()=>{
-const box=document.createElement('div');box.style.cssText='margin:12px 0;padding:10px;border:1px solid #deddd7';box.innerHTML='<strong>내 기본 배경 라이브러리</strong><p style="font-size:12px;margin:6px 0">처음 한 번 배경 라이브러리 JSON을 등록하면 이 브라우저에 보관됩니다. 이후에는 기존 배경 추가 버튼으로 자유롭게 추가하세요.</p><input type="file" id="starterBg" accept=".json,application/json"><p id="bgCount" class="status"></p>';$('bgfile').before(box);
-function count(){ $('bgCount').textContent='등록된 배경 '+bgs.length+'장' }
-new MutationObserver(count).observe($('bgs'),{childList:true});count();
-$('starterBg').removeAttribute('accept');
-$('starterBg').setAttribute('aria-label','기본 배경 파일 선택');
-$('starterBg').onchange=async e=>{
- const picker=e.target, f=picker.files[0];if(!f)return;picker.disabled=true;
- const message=t=>{status(t);$('bgCount').textContent=t};
+const uploader=$('bgfile'), oldGrid=$('bgs');
+const box=document.createElement('div');
+box.style.cssText='margin:12px 0 16px';
+box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>기본 배경 15종</strong><small id="builtInCount" aria-live="polite">불러오는 중…</small></div><div id="builtInGrid" class="thumbs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p id="builtinError" role="status" style="font-size:12px;color:#92511d"></p><button id="retryBg" type="button" hidden>기본 배경 다시 불러오기</button><p style="font-weight:700;margin:16px 0 6px">내 배경 추가</p>';
+uploader.before(box);
+uploader.setAttribute('aria-label','내 배경 추가');
+const mineTitle=document.createElement('p');mineTitle.id='mineCount';mineTitle.style.cssText='font-size:12px;margin:8px 0 0;color:#666';oldGrid.before(mineTitle);
+const builtIds=new Set();let loading=false,loaded=false;
+function tile(z){const b=document.createElement('button'),i=document.createElement('img'),label=document.createElement('span');b.type='button';b.style.cssText='display:flex;flex-direction:column;align-items:stretch;padding:3px;aspect-ratio:auto;min-width:0;overflow:hidden';b.className=bg?.id===z.id?'on':'';b.setAttribute('aria-pressed',String(bg?.id===z.id));b.title=z.name;i.src=z.src;i.alt=z.name;i.loading='lazy';i.style.cssText='width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px';label.textContent=z.name;label.style.cssText='font-size:10px;line-height:1.3;margin:5px 1px 2px;white-space:normal;overflow-wrap:anywhere';b.append(i,label);b.onclick=()=>{snapshot();bg=z;thumbs();render();status(z.name+' 적용 완료')};return b}
+thumbs=function(){const defaults=bgs.filter(z=>builtIds.has(z.id)),mine=bgs.filter(z=>!builtIds.has(z.id));$('builtInGrid').replaceChildren(...defaults.map(tile));oldGrid.replaceChildren(...mine.map(tile));$('builtInCount').textContent=loading?'불러오는 중…':defaults.length+'장';$('mineCount').textContent='추가한 배경 '+mine.length+'장';$('removebg').disabled=!bg||builtIds.has(bg.id);};
+const oldRemove=$('removebg').onclick;$('removebg').onclick=async()=>{if(bg&&builtIds.has(bg.id)){return status('기본 배경은 삭제하지 않고 계속 사용할 수 있습니다.')}await oldRemove()};
+const oldWhite=$('white').onclick;$('white').onclick=()=>{oldWhite();thumbs()};
+const oldAdd=uploader.onchange;uploader.onchange=async e=>{await oldAdd(e);thumbs()};
+async function loadDefaults(){
+ if(loading)return;loading=true;$('builtinError').textContent='';$('retryBg').hidden=true;thumbs();
  try{
- message('배경 파일 읽는 중…');
- const p=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
- if(p.type!=='todak-background-library'||!Array.isArray(p.backgrounds))throw Error('토닥별 기본 배경 JSON 파일을 선택하세요.');
- let added=0,failed=0,skipped=0,notSaved=0,first=null;
- if(!db)try{db=await openDB()}catch{}
- for(const a of p.backgrounds){
- if(typeof a.id!=='string'||typeof a.src!=='string'){failed++;continue}
- const existing=bgs.find(z=>z.id===a.id);if(existing){first??=existing;skipped++;continue}
- try{
- const m=a.src.match(/^data:image\/[^;,]+;base64,(.+)$/s);if(!m)throw Error('Invalid image');
- const sig=atob(m[1].slice(0,24));
- let mime=sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP'?'webp':sig.startsWith('\x89PNG')?'png':sig.startsWith('\xff\xd8')?'jpeg':null;
- if(!mime)throw Error('Unsupported image');
- const src='data:image/'+mime+';base64,'+m[1];
- const z={id:a.id,kind:'bg',name:String(a.name||'내 배경'),src,image:await img(src)};
- bgs.push(z);first??=z;added++;
- try{if(!db)throw Error();await dbOp('readwrite',s=>s.put({id:z.id,kind:z.kind,name:z.name,src:z.src}))}catch{notSaved++}
- }catch{failed++}
- }
- if(first)bg=first;thumbs();render();
- message('등록된 배경 '+bgs.length+'장 · '+added+'장 추가'+(skipped?' · '+skipped+'장 기존 등록':'')+(failed?' · '+failed+'장 읽기 실패':'')+(notSaved?' · '+notSaved+'장 영구 저장 제한':''));
- if(!first)throw Error('읽을 수 있는 배경이 없습니다. 수정된 배경 파일로 다시 시도하세요.');
- }catch(err){message('배경 등록 오류: '+(err.message||'파일을 읽을 수 없습니다.'))}
- finally{picker.disabled=false;picker.value=''}
-};
+ const res=await fetch(new URL('./assets/starter-backgrounds.json',location.href),{cache:'no-cache'});
+ if(!res.ok)throw Error('배경 서버 응답 '+res.status);
+ const p=await res.json();if(p.type!=='todak-background-library'||!Array.isArray(p.backgrounds))throw Error('배경 목록 형식이 올바르지 않습니다.');
+ for(const a of p.backgrounds)builtIds.add(a.id);
+ const results=await Promise.allSettled(p.backgrounds.map(async a=>({id:a.id,kind:'bg',name:a.name,src:a.src,image:await img(a.src),builtIn:true})));
+ const defaults=results.filter(v=>v.status==='fulfilled').map(v=>v.value);
+ bgs=[...defaults,...bgs.filter(z=>!builtIds.has(z.id))];
+ if(bg&&builtIds.has(bg.id))bg=defaults.find(z=>z.id===bg.id)||null;
+ if(!bg&&defaults.length)bg=defaults.find(z=>z.name==='화이트 천')||defaults[0];
+ loaded=defaults.length===p.backgrounds.length;
+ if(!loaded){$('builtinError').textContent=defaults.length+' / '+p.backgrounds.length+'장만 읽었습니다.';$('retryBg').hidden=false}
+ render();status('기본 배경 '+defaults.length+'장 준비 완료');
+ }catch(e){$('builtinError').textContent='기본 배경을 불러오지 못했습니다. '+(e.message||'네트워크 오류');$('retryBg').hidden=false;status('기본 배경 불러오기 실패')}
+ finally{loading=false;thumbs()}
+}
+$('retryBg').onclick=loadDefaults;
 document.fonts.ready.then(()=>render());
+loadDefaults();
 })();
 </script></body></html>
